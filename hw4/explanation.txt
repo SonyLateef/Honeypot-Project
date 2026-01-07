@@ -1,0 +1,31 @@
+For this assignment, I began by reviewing the paramiko documentation to understand
+how to implement the SSH server functionality.
+The in-line argument >> "python honeypot.py -p [port]" required me to use the library
+argparse for the default SSH port of 22 while being  able to work on any port number.
+Python has a built-in socket library that I implemented, but I
+adjusted this to handle multiple connections rather than one. Following this,
+it was needed to accept the client connection and create a new thread for the client
+which required reviewing daemons in threading.
+Each thread runs and allows the honeypot to support multiple simultaneous SSH sessions
+in which daemon threads can let the server exit cleanly.
+In the established server interface through paramiko, this is where I created
+the authorized users of victim55, bob, and garth22. However, for the SSH client to
+request a shell session without being denied, I implemented checks for the channel request
+and channel pty request.
+After the authentication is done, I used Paramiko's Transport object to create an interactive
+shell environment with the server reading raw keystrokes from the SSH channel,
+processing backspaces, handling the 'enter' key, and maintaining an input buffer for building full commands
+including pwd, ls, cat, echo, cp. Finally, I created a LogFile class for the session logging
+that manages a csv file with a thread-safe lock so multiple sessions can write logs
+without interfering with each other.
+Lastly, I ensured that the honeypot carefully handles channel closure, or idle disconnects.
+When the session ends, the log entry is immediately written to disk,
+and the server closes the channel, transport, and socket for that client.
+
+
+
+Sources:
+https://docs.paramiko.org/en/stable/
+https://docs.python.org/3/library/argparse.html
+https://www.geeksforgeeks.org/python/socket-programming-multi-threading-python/
+https://docs.python.org/3/library/threading.html
